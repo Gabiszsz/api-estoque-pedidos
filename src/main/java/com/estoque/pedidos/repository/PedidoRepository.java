@@ -6,4 +6,7 @@ import com.estoque.pedidos.model.Pedido;
 
 @Repository
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
+
+    // SELECT COUNT(*) FROM pedido WHERE cliente_id = ?
+    long countByCliente_Id(Long clienteId);
 }

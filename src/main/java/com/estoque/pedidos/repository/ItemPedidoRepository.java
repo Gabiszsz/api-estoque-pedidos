@@ -10,4 +10,7 @@ public interface ItemPedidoRepository extends JpaRepository<ItemPedido, Long> {
 
     //  SELECT * FROM item_pedido WHERE pedido_id = ? AND produto_id = ?
     Optional<ItemPedido> findByPedido_IdPedidoAndProduto_Id(Long idPedido, Long idProduto);
+
+    // SELECT COUNT(*) FROM item_pedido WHERE produto_id = ?
+    long countByProduto_Id(Long produtoId);
 }

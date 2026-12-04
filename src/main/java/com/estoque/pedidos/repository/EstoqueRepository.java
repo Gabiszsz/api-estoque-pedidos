@@ -6,4 +6,10 @@ import com.estoque.pedidos.model.Estoque;
 
 @Repository
 public interface EstoqueRepository extends JpaRepository<Estoque, Long> {
+
+    // SELECT COUNT(*) FROM estoque WHERE fornecedor_id = ?
+    long countByFornecedor_Id(Long fornecedorId);
+
+    // SELECT COUNT(*) FROM estoque WHERE produto_id = ?
+    long countByProduto_Id(Long produtoId);
 }

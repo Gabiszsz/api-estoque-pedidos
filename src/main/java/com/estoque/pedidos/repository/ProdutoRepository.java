@@ -7,4 +7,7 @@ import com.estoque.pedidos.model.Produto;
 @Repository
 public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     boolean existsBySku(String sku);
+
+    // SELECT COUNT(*) FROM produto WHERE categoria_id = ?
+    long countByCategoria_Id(Long categoriaId);
 }

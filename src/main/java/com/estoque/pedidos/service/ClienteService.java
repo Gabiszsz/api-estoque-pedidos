@@ -10,16 +10,19 @@ import com.estoque.pedidos.model.Cliente;
 import com.estoque.pedidos.dto.request.ClienteRequestDTO;
 import com.estoque.pedidos.dto.response.ClienteResponseDTO;
 import com.estoque.pedidos.repository.ClienteRepository;
+import com.estoque.pedidos.repository.PedidoRepository;
 import com.estoque.pedidos.mapper.ClienteMapper;
 
 @Service
 public class ClienteService {
 
     private final ClienteRepository repository;
+    private final PedidoRepository pedidoRepository;
     private final ClienteMapper mapper;
 
-    public ClienteService(ClienteRepository repository, ClienteMapper mapper) {
+    public ClienteService(ClienteRepository repository, PedidoRepository pedidoRepository, ClienteMapper mapper) {
         this.repository = repository;
+        this.pedidoRepository = pedidoRepository;
         this.mapper = mapper;
     }
 
@@ -62,6 +65,12 @@ public class ClienteService {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Cliente não encontrado com o ID: " + id);
         }
+
+        // Pedidos de qualquer status (ABERTO, PAGO ou CANCELADO) mantêm o cliente vinculado.
+        Vinculos.de("o cliente")
+                .adicionar(pedidoRepository.countByCliente_Id(id), "pedido", "pedidos")
+                .exigirNenhum();
+
         repository.deleteById(id);
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import com.estoque.pedidos.model.Fornecedor;
 import com.estoque.pedidos.dto.request.FornecedorRequestDTO;
 import com.estoque.pedidos.dto.response.FornecedorResponseDTO;
+import com.estoque.pedidos.repository.EstoqueRepository;
 import com.estoque.pedidos.repository.FornecedorRepository;
 import com.estoque.pedidos.mapper.FornecedorMapper;
 import com.estoque.pedidos.exception.ResourceNotFoundException;
@@ -14,10 +15,12 @@ import com.estoque.pedidos.exception.ResourceNotFoundException;
 public class FornecedorService {
 
     private final FornecedorRepository repository;
+    private final EstoqueRepository estoqueRepository;
     private final FornecedorMapper mapper;
 
-    public FornecedorService(FornecedorRepository repository, FornecedorMapper mapper) {
+    public FornecedorService(FornecedorRepository repository, EstoqueRepository estoqueRepository, FornecedorMapper mapper) {
         this.repository = repository;
+        this.estoqueRepository = estoqueRepository;
         this.mapper = mapper;
     }
 
@@ -53,6 +56,11 @@ public class FornecedorService {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Fornecedor não encontrado com o ID: " + id);
         }
+
+        Vinculos.de("o fornecedor")
+                .adicionar(estoqueRepository.countByFornecedor_Id(id), "lote de estoque", "lotes de estoque")
+                .exigirNenhum();
+
         repository.deleteById(id);
     }
 }

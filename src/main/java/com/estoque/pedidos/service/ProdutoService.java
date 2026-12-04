@@ -15,6 +15,8 @@ import com.estoque.pedidos.dto.request.ProdutoRequestDTO;
 import com.estoque.pedidos.dto.response.ProdutoResponseDTO;
 import com.estoque.pedidos.repository.ProdutoRepository;
 import com.estoque.pedidos.repository.CategoriaRepository;
+import com.estoque.pedidos.repository.EstoqueRepository;
+import com.estoque.pedidos.repository.ItemPedidoRepository;
 import com.estoque.pedidos.mapper.ProdutoMapper;
 import com.estoque.pedidos.exception.RegraNegocioException;
 import com.estoque.pedidos.exception.ResourceNotFoundException;
@@ -25,11 +27,16 @@ public class ProdutoService {
     private final ProdutoRepository repository;
     private final ProdutoMapper mapper;
     private final CategoriaRepository categoriaRepository;
+    private final EstoqueRepository estoqueRepository;
+    private final ItemPedidoRepository itemPedidoRepository;
 
-    public ProdutoService(ProdutoRepository repository, ProdutoMapper mapper, CategoriaRepository categoriaRepository) {
+    public ProdutoService(ProdutoRepository repository, ProdutoMapper mapper, CategoriaRepository categoriaRepository,
+                          EstoqueRepository estoqueRepository, ItemPedidoRepository itemPedidoRepository) {
         this.repository = repository;
         this.mapper = mapper;
         this.categoriaRepository = categoriaRepository;
+        this.estoqueRepository = estoqueRepository;
+        this.itemPedidoRepository = itemPedidoRepository;
     }
 
     @Cacheable(value = "listaProdutos")
@@ -88,6 +95,14 @@ public class ProdutoService {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Não é possível deletar. Produto não encontrado com o ID: " + id);
         }
+
+        // Um produto que já entrou em algum pedido (mesmo cancelado) precisa continuar
+        // existindo para preservar o histórico; lotes de estoque também o mantêm vinculado.
+        Vinculos.de("o produto")
+                .adicionar(estoqueRepository.countByProduto_Id(id), "lote de estoque", "lotes de estoque")
+                .adicionar(itemPedidoRepository.countByProduto_Id(id), "item de pedido", "itens de pedido")
+                .exigirNenhum();
+
         repository.deleteById(id);
     }
 

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.estoque.pedidos.exception.ConflitoException;
 import com.estoque.pedidos.exception.ExceptionResponse;
 import com.estoque.pedidos.exception.EstoqueInsuficienteException;
 import com.estoque.pedidos.exception.ResourceNotFoundException;
@@ -107,7 +108,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(exceptionResponse, HttpStatus.BAD_REQUEST);
     }
 
+    // Conflito detectado pela própria regra de negócio, com mensagem específica
+    // (ex: "Não é possível excluir o cliente: possui 3 pedidos vinculados.")
+    @ExceptionHandler(ConflitoException.class)
+    public final ResponseEntity<ExceptionResponse> handleConflito(
+            ConflitoException ex, WebRequest request) {
+
+        ExceptionResponse exceptionResponse = new ExceptionResponse(
+                LocalDateTime.now(),
+                ex.getMessage(),
+                request.getDescription(false));
+
+        return new ResponseEntity<>(exceptionResponse, HttpStatus.CONFLICT);
+    }
+
     //Tratamento para conflitos no banco de dados (ex: Foreign Key Constraint)
+    // Rede de segurança: só chega aqui se um vínculo escapar das checagens acima.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public final ResponseEntity<ExceptionResponse> handleDataIntegrityViolation(
             DataIntegrityViolationException ex, WebRequest request) {

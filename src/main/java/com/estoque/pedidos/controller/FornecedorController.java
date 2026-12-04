@@ -80,7 +80,8 @@ public class FornecedorController {
     @Operation(summary = "Deletar fornecedor",
             responses = {
                     @ApiResponse(responseCode = "204", description = "Fornecedor deletado com sucesso"),
-                    @ApiResponse(responseCode = "404", description = "Fornecedor não encontrado", content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+                    @ApiResponse(responseCode = "404", description = "Fornecedor não encontrado", content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+                    @ApiResponse(responseCode = "409", description = "Conflito: Fornecedor possui lotes de estoque vinculados", content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
             }
     )
     public ResponseEntity<Void> deletar(@PathVariable Long id) {

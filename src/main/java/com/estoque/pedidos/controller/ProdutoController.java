@@ -84,7 +84,14 @@ public class ProdutoController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Deletar produto")
+    @Operation(summary = "Deletar produto",
+            description = "Só é possível remover um produto sem vínculos: que não tenha lotes de estoque nem tenha entrado em nenhum pedido (inclusive cancelado).",
+            responses = {
+                    @ApiResponse(responseCode = "204", description = "Produto deletado com sucesso"),
+                    @ApiResponse(responseCode = "404", description = "Produto não encontrado", content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+                    @ApiResponse(responseCode = "409", description = "Conflito: Produto possui lotes de estoque ou itens de pedido vinculados", content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+            }
+    )
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();

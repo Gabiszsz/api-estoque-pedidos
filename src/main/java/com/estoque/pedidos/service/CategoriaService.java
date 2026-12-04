@@ -7,6 +7,7 @@ import com.estoque.pedidos.model.Categoria;
 import com.estoque.pedidos.dto.request.CategoriaRequestDTO;
 import com.estoque.pedidos.dto.response.CategoriaResponseDTO;
 import com.estoque.pedidos.repository.CategoriaRepository;
+import com.estoque.pedidos.repository.ProdutoRepository;
 import com.estoque.pedidos.mapper.CategoriaMapper;
 import com.estoque.pedidos.exception.ResourceNotFoundException;
 
@@ -14,10 +15,12 @@ import com.estoque.pedidos.exception.ResourceNotFoundException;
 public class CategoriaService {
 
     private final CategoriaRepository repository;
+    private final ProdutoRepository produtoRepository;
     private final CategoriaMapper mapper;
 
-    public CategoriaService(CategoriaRepository repository, CategoriaMapper mapper) {
+    public CategoriaService(CategoriaRepository repository, ProdutoRepository produtoRepository, CategoriaMapper mapper) {
         this.repository = repository;
+        this.produtoRepository = produtoRepository;
         this.mapper = mapper;
     }
 
@@ -53,6 +56,11 @@ public class CategoriaService {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Categoria não encontrada com o ID: " + id);
         }
+
+        Vinculos.de("a categoria")
+                .adicionar(produtoRepository.countByCategoria_Id(id), "produto", "produtos")
+                .exigirNenhum();
+
         repository.deleteById(id);
     }
 }
