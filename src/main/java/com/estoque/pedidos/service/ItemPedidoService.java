@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.estoque.pedidos.model.ItemPedido;
 import com.estoque.pedidos.model.Pedido;
 import com.estoque.pedidos.model.Produto;
+import com.estoque.pedidos.model.enums.StatusPedido;
 import com.estoque.pedidos.model.vo.Preco;
 import com.estoque.pedidos.dto.request.ItemPedidoRequestDTO;
 import com.estoque.pedidos.dto.response.ItemPedidoResponseDTO;
@@ -18,6 +19,7 @@ import com.estoque.pedidos.repository.ItemPedidoRepository;
 import com.estoque.pedidos.repository.PedidoRepository;
 import com.estoque.pedidos.repository.ProdutoRepository;
 import com.estoque.pedidos.mapper.ItemPedidoMapper;
+import com.estoque.pedidos.exception.RegraNegocioException;
 import com.estoque.pedidos.exception.ResourceNotFoundException;
 
 @Service
@@ -56,6 +58,8 @@ public class ItemPedidoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Pedido não encontrado com o ID: " + requestDTO.pedidoId()));
         Produto produto = produtoRepository.findById(requestDTO.produtoId())
                 .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com o ID: " + requestDTO.produtoId()));
+
+        validarPedidoNaoCancelado(pedido);
 
         Optional<ItemPedido> itemExistenteOpt = repository.findByPedido_IdPedidoAndProduto_Id(requestDTO.pedidoId(), requestDTO.produtoId());
 
@@ -106,6 +110,8 @@ public class ItemPedidoService {
         Produto produtoAtual = itemExistente.getProduto();
         Pedido pedido = itemExistente.getPedido();
 
+        validarPedidoNaoCancelado(pedido);
+
         Preco precoAplicado = new Preco(itemExistente.getPrecoUnitario().valor(), itemExistente.getPrecoUnitario().moeda());
         Integer quantidadeAntiga = itemExistente.getQuantidade();
 
@@ -154,15 +160,25 @@ public class ItemPedidoService {
         ItemPedido itemExistente = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("ItemPedido não encontrado com o ID: " + id));
 
+        Pedido pedido = itemExistente.getPedido();
+        validarPedidoNaoCancelado(pedido);
+
         Produto produto = itemExistente.getProduto();
         produto.adicionarEstoque(itemExistente.getQuantidade());
         produtoRepository.save(produto);
 
-        Pedido pedido = itemExistente.getPedido();
         BigDecimal valorRetirado = itemExistente.getPrecoUnitario().valor().multiply(BigDecimal.valueOf(itemExistente.getQuantidade()));
         pedido.setValorTotal(pedido.getValorTotal().subtract(valorRetirado));
         pedidoRepository.save(pedido);
 
         repository.deleteById(id);
+    }
+
+    // Ao cancelar um pedido, o estoque dos itens já volta para o produto.
+    // Mexer nos itens depois disso devolveria (ou baixaria) o estoque uma segunda vez.
+    private void validarPedidoNaoCancelado(Pedido pedido) {
+        if (pedido.getStatus() == StatusPedido.CANCELADO) {
+            throw new RegraNegocioException("Não é possível alterar os itens de um pedido CANCELADO.");
+        }
     }
 }

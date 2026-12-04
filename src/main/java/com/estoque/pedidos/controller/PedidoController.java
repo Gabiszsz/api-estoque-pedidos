@@ -58,7 +58,7 @@ public class PedidoController {
 
     // AÇÃO ESPECÍFICA
     @PatchMapping("/{id}/cancelar")
-    @Operation(summary = "Cancelar pedido aberto", description = "Muda o status do pedido para 'CANCELADO'. Apenas pedidos não pagos podem ser cancelados.",
+    @Operation(summary = "Cancelar pedido aberto", description = "Muda o status do pedido para 'CANCELADO' e devolve ao estoque a quantidade de cada item. Apenas pedidos ABERTOs podem ser cancelados.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "Pedido cancelado com sucesso"),
                     @ApiResponse(responseCode = "400", description = "Regra de negócio: Pedido já está pago ou cancelado", content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
